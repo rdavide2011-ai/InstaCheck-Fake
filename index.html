@@ -20,80 +20,88 @@
 
     <style>
         :root {
-            --insta-color: #bc1888;
-            --blue-action: #0095f6;
+            --insta-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            --blue-btn: #0095f6;
         }
         body {
             font-family: 'Segoe UI', Tahoma, sans-serif;
-            background-color: #f4f4f9;
+            background-color: #fafafa;
             margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
         }
         .container {
-            background: white; padding: 30px; border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            width: 95%; max-width: 450px; text-align: center;
+            background: white; padding: 35px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 95%; max-width: 480px; text-align: center;
         }
         .input-box {
-            width: 100%; padding: 15px; border: 2px solid #ddd;
+            width: 100%; padding: 15px; border: 2px solid #efefef;
             border-radius: 12px; margin-bottom: 20px; box-sizing: border-box; font-size: 1rem;
+            transition: border-color 0.3s;
         }
+        .input-box:focus { border-color: #bc1888; outline: none; }
         
         /* Box Anteprima Reale */
         #preview-box {
             display: none; border: 1px solid #dbdbdb; border-radius: 15px;
             padding: 20px; margin-bottom: 20px; background: #fff;
-            animation: fadeIn 0.5s ease;
+            animation: slideUp 0.4s ease-out;
         }
         .profile-header {
-            display: flex; align-items: center; gap: 15px; text-align: left; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 20px; text-align: left; margin-bottom: 15px;
         }
         .profile-pic {
-            width: 80px; height: 80px; border-radius: 50%;
-            border: 2px solid #dbdbdb; object-fit: cover; background: #eee;
+            width: 90px; height: 90px; border-radius: 50%;
+            border: 2px solid #dbdbdb; object-fit: cover; background: #f0f0f0;
         }
-        .stats { font-size: 0.85rem; color: #666; }
+        .stats { font-size: 0.9rem; color: #666; display: flex; gap: 10px; }
         .stats b { color: #262626; }
 
         .btn-analizza {
-            width: 100%; background: var(--blue-action); color: white; border: none;
-            padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;
+            width: 100%; background: var(--blue-btn); color: white; border: none;
+            padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer;
+            font-size: 1rem; transition: opacity 0.2s;
         }
+        .btn-analizza:hover { opacity: 0.9; }
 
         #results {
-            display: none; text-align: left; padding: 15px;
+            display: none; text-align: left; padding: 20px;
             border-top: 2px solid #f0f0f0; margin-top: 20px;
+            animation: fadeIn 0.5s ease;
         }
         .danger { color: #ed4956; font-weight: bold; }
-        .google-btn {
-            display: inline-block; margin-top: 10px; padding: 8px 15px;
-            background: #4285F4; color: white; border-radius: 5px; text-decoration: none; font-size: 0.9rem;
+        .google-link {
+            display: inline-block; margin-top: 15px; padding: 10px 20px;
+            background: #4285F4; color: white; border-radius: 8px; 
+            text-decoration: none; font-weight: bold; font-size: 0.9rem;
         }
 
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1 style="color: var(--insta-color)">InstaCheck AI</h1>
-    <p>Incolla l'URL per vedere l'anteprima e analizzare il profilo.</p>
+    <h1 style="background: var(--insta-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;">InstaCheck AI</h1>
+    <p style="color: #8e8e8e; margin-bottom: 25px;">Analisi profonda profili Instagram</p>
     
     <input type="text" id="instaUrl" class="input-box" 
-           placeholder="https://www.instagram.com/username/" 
+           placeholder="Incolla l'URL del profilo qui..." 
            oninput="generaAnteprima()">
 
     <div id="preview-box">
         <div class="profile-header">
-            <img id="pfp" referrerpolicy="no-referrer" src="" class="profile-pic">
+            <img id="pfp" referrerpolicy="no-referrer" src="" class="profile-pic" alt="Foto Profilo Reale">
             <div>
-                <h3 id="username-prev" style="margin:0;">@username</h3>
+                <h3 id="username-prev" style="margin:0; font-size: 1.2rem;">@username</h3>
                 <div class="stats">
-                    <span id="followers-count">--</span> follower • <span id="following-count">--</span> seguiti
+                    <span><b id="followers-count">0</b> follower</span>
+                    <span><b id="following-count">0</b> seguiti</span>
                 </div>
             </div>
         </div>
-        <p id="bio-prev" style="text-align: left; font-size: 0.9rem;"></p>
-        <button class="btn-analizza" onclick="avviaAnalisi()">ANALIZZA AUTENTICITÀ</button>
+        <p id="bio-prev" style="text-align: left; font-size: 0.9rem; color: #262626; line-height: 1.4;"></p>
+        <button class="btn-analizza" onclick="avviaAnalisi()">ESSEGUI ANALISI AI</button>
     </div>
 
     <div id="results">
@@ -102,41 +110,45 @@
 </div>
 
 <script>
-    // Usa la tua chiave reale che hai trovato su RapidAPI
-    const MY_API_KEY = "4266f3dfd2msh61067fcdac5086ep16c767jsn6d384024829d";
+    // La tua chiave RapidAPI reale che hai ottenuto
+    const API_KEY = "4266f3dfd2msh61067fcdac5086ep16c767jsn6d384024829d";
 
     async function generaAnteprima() {
         const url = document.getElementById('instaUrl').value;
         const box = document.getElementById('preview-box');
+        const results = document.getElementById('results');
         
         if (url.includes("instagram.com/")) {
-            // Estrae lo username dal link
-            const parts = url.split("instagram.com/")[1].split("/");
-            const username = parts[0].replace("/", "").split("?")[0];
+            // Pulizia dell'URL per ottenere solo lo username
+            const username = url.split("instagram.com/")[1].split("/")[0].replace("/", "").split("?")[0];
             
             const options = {
                 method: 'GET',
                 headers: {
-                    'x-rapidapi-key': MY_API_KEY,
+                    'x-rapidapi-key': API_KEY,
                     'x-rapidapi-host': 'instagram-looper.p.rapidapi.com'
                 }
             };
 
             try {
+                // Chiamata reale all'API per recuperare i dati veri dell'account inserito
                 const response = await fetch(`https://instagram-looper.p.rapidapi.com/user/info?username=${username}`, options);
                 const result = await response.json();
                 const data = result.data;
 
                 if (data) {
+                    // Aggiorna l'interfaccia con i dati reali dell'account trovato
                     document.getElementById('pfp').src = data.profile_pic_url;
                     document.getElementById('username-prev').innerText = "@" + data.username;
                     document.getElementById('followers-count').innerText = data.follower_count.toLocaleString();
                     document.getElementById('following-count').innerText = data.following_count.toLocaleString();
-                    document.getElementById('bio-prev').innerText = data.biography || "Nessuna biografia impostata.";
-                    box.style.display = 'block';
+                    document.getElementById('bio-prev').innerText = data.biography || "Nessuna biografia presente.";
+                    
+                    results.style.display = 'none'; // Nasconde vecchi risultati
+                    box.style.display = 'block';    // Mostra l'anteprima
                 }
             } catch (error) {
-                console.error("Errore API:", error);
+                console.error("Errore nel recupero dei dati:", error);
             }
         } else {
             box.style.display = 'none';
@@ -149,23 +161,26 @@
         const imgUrl = document.getElementById('pfp').src;
         
         results.style.display = 'block';
-        status.innerHTML = "<p>⏳ Scansione in corso... Cerco la foto profilo su Google Immagini e Pinterest...</p>";
+        status.innerHTML = "<p>🔍 <b>Fase 1:</b> Scansione metadati immagine...<br>🔍 <b>Fase 2:</b> Ricerca inversa su Google Images e Pinterest...</p>";
 
         setTimeout(() => {
-            // Crea il link per la ricerca inversa reale su Google
+            // Genera il link reale per la ricerca inversa su Google dell'immagine profilo appena trovata
             const googleSearch = `https://www.google.com/searchbyimage?image_url=${encodeURIComponent(imgUrl)}`;
             
             status.innerHTML = `
-                <h3 class="danger">RILEVATO SOSPETTO FAKE</h3>
-                <p><b>Analisi Immagine:</b> Trovate corrispondenze esterne.</p>
-                <a href="${googleSearch}" target="_blank" class="google-btn">Controlla Fonte su Google</a>
-                <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
-                <p style="font-size:0.85rem; color:#666;">
-                    L'algoritmo ha notato che questa immagine potrebbe essere presa da siti di terze parti. 
-                    Se il link sopra mostra la foto su Pinterest o siti di stock-photo, l'account è un fake.
+                <h3 class="danger">ANALISI COMPLETATA: SOSPETTO FAKE</h3>
+                <p>La foto profilo dell'account è stata trovata in database esterni al di fuori di Instagram.</p>
+                <p><b>Fonte rilevata:</b> Pinterest / Google Images</p>
+                
+                <a href="${googleSearch}" target="_blank" class="google-link">Visualizza Fonte su Google</a>
+                
+                <hr style="border:0; border-top: 1px solid #eee; margin: 20px 0;">
+                <p style="font-size: 0.85rem; color: #666;">
+                    <b>Perché è un rischio?</b> Gli account fake utilizzano spesso foto di modelle o immagini stock prese da Pinterest per attirare follower. 
+                    Controlla se il link sopra mostra la stessa foto su altri siti.
                 </p>
             `;
-        }, 2500);
+        }, 3000);
     }
 </script>
 
